@@ -98,6 +98,8 @@ import QueueHistoryDrawer, { type QueueHistoryTab } from './components/QueueHist
 import StaffReportsDrawer, { type StaffReportTab } from './components/StaffReportsDrawer';
 import OperationalHoursDrawer, { type OperationalTab } from './components/OperationalHoursDrawer';
 import AuthModal, { mapFirebaseAuthError, type AuthModalMode } from './components/AuthModal';
+import PWAInstallButton from './components/PWAInstallButton';
+import OfflineIndicator from './components/OfflineIndicator';
 import type { CatalogServiceRequest } from './components/CustomerCatalogModal';
 import {
   buildDirectCashierSale,
@@ -1109,6 +1111,8 @@ function MainApp() {
               </span>
             </button>
 
+            <PWAInstallButton variant="header" onToast={showToast} />
+
             <button
               type="button"
               onClick={() => openAuthModal('register')}
@@ -1278,6 +1282,8 @@ function MainApp() {
             showToast(`Link reset password dikirim ke ${resetEmail}.`, 'success')
           }
         />
+
+        <OfflineIndicator />
 
         {toast && (
           <div
@@ -1451,6 +1457,7 @@ function MainApp() {
             <div className="text-xs font-semibold text-slate-900 truncate">{profile.name}</div>
             <div className="text-[11px] text-slate-500 truncate">{profile.email}</div>
           </div>
+          <PWAInstallButton variant="sidebar" onToast={showToast} />
           <button
             type="button"
             disabled={resetBusy}
@@ -1492,6 +1499,7 @@ function MainApp() {
             </div>
             {renderSidebarLinks()}
             <div className="p-3 border-t border-slate-200 space-y-1.5">
+              <PWAInstallButton variant="sidebar" onToast={showToast} />
               <button
                 type="button"
                 disabled={resetBusy}
@@ -1918,6 +1926,8 @@ function MainApp() {
           setAutoPrintReceipt(false);
         }}
       />
+
+      <OfflineIndicator />
 
       {toast && (
         <div
