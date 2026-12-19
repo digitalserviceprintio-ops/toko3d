@@ -88,28 +88,6 @@ export default function InventoryView({
 
   return (
     <div className="space-y-4">
-      {/* Compact Sub-navigation bar for quick switching on mobile/desktop */}
-      <div className="overflow-x-auto border-b border-slate-200 bg-white rounded-t-xl px-2 no-print">
-        <div className="flex items-center gap-1 min-w-max">
-          {INVENTORY_SUBMENUS.map((item) => {
-            const active = activeSubRoute === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectSubRoute(item.id)}
-                className={`px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
-                  active
-                    ? 'border-teal-700 text-teal-800 font-semibold'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {activeSubRoute === 'inv_dashboard' && (
         <InventoryDashboard
           products={products}

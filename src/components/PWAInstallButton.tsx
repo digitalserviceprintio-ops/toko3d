@@ -4,11 +4,13 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
   variant?: 'header' | 'sidebar';
+  compact?: boolean;
   onToast?: (msg: string, type?: 'success' | 'error') => void;
 }
 
 export default function PWAInstallButton({
   variant = 'header',
+  compact = false,
   onToast,
 }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
@@ -34,10 +36,14 @@ export default function PWAInstallButton({
         <button
           type="button"
           onClick={handleClick}
-          className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-teal-200 bg-white text-xs font-semibold text-teal-800 hover:bg-teal-50 cursor-pointer"
+          title="Instal Aplikasi (PWA)"
+          aria-label="Instal Aplikasi (PWA)"
+          className={`w-full flex items-center justify-center rounded-lg border border-teal-200 bg-white text-xs font-semibold text-teal-800 hover:bg-teal-50 cursor-pointer ${
+            compact ? 'p-2' : 'gap-2 px-3 py-1.5'
+          }`}
         >
           <Download className="w-3.5 h-3.5 shrink-0" />
-          <span>Instal Aplikasi (PWA)</span>
+          {!compact && <span className="truncate">Instal Aplikasi (PWA)</span>}
         </button>
       ) : (
         <button

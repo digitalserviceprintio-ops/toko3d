@@ -32,6 +32,8 @@ import {
   Mail,
   Menu,
   Monitor,
+  Pin,
+  PinOff,
   Search,
   Settings,
   ShieldCheck,
@@ -226,7 +228,15 @@ function MainApp() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   const [route, setRoute] = useState<NavRoute>('store3d');
-  const [invExpanded, setInvExpanded] = useState(true);
+  const [invExpanded, setInvExpanded] = useState(false);
+  const [sidebarPinned, setSidebarPinned] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('vs3d_sidebar_pinned') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [sidebarHovered, setSidebarHovered] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
   const [lightweightMode, setLightweightMode] = useState<boolean>(() => {
@@ -1007,8 +1017,20 @@ function MainApp() {
 
   const navigateTo = (next: NavRoute) => {
     setRoute(next);
-    if (isInventoryRoute(next)) setInvExpanded(true);
+    setInvExpanded(isInventoryRoute(next));
     setMobileMenuOpen(false);
+  };
+
+  const toggleSidebarPin = () => {
+    setSidebarPinned((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('vs3d_sidebar_pinned', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
   };
 
   if (!authReady) {
@@ -1302,9 +1324,11 @@ function MainApp() {
 
   const visibleBottomNav = BOTTOM_NAV.filter((item) => !item.ownerOnly || profile.role === 'owner');
   const invActive = isInventoryRoute(route);
+  const sidebarExpanded = sidebarPinned || sidebarHovered;
+  const sidebarCollapsed = !sidebarExpanded;
 
-  const renderSidebarLinks = () => (
-    <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-0.5">
+  const renderSidebarLinks = (collapsed = false) => (
+    <nav className={`flex-1 overflow-y-auto overflow-x-hidden py-3 space-y-0.5 ${collapsed ? 'px-2' : 'px-2.5'}`}>
       {TOP_NAV.map((item) => {
         const Icon = item.icon;
         const active = route === item.id;
@@ -1312,14 +1336,18 @@ function MainApp() {
           <button
             key={item.id}
             onClick={() => navigateTo(item.id)}
-            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+            title={collapsed ? item.label : undefined}
+            aria-label={item.label}
+            className={`w-full flex items-center rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              collapsed ? 'justify-center p-2.5' : 'gap-2.5 px-3 py-2'
+            } ${
               active
                 ? 'bg-teal-50 text-teal-800 font-semibold'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
             <Icon className="w-4 h-4 shrink-0" />
-            <span className="truncate">{item.label}</span>
+            {!collapsed && <span className="truncate">{item.label}</span>}
           </button>
         );
       })}
@@ -1328,6 +1356,11 @@ function MainApp() {
       <div className="pt-1">
         <button
           onClick={() => {
+            if (collapsed) {
+              if (!invActive) navigateTo('inv_dashboard');
+              else setInvExpanded(true);
+              return;
+            }
             if (!invExpanded) {
               setInvExpanded(true);
               if (!invActive) navigateTo('inv_dashboard');
@@ -1335,7 +1368,11 @@ function MainApp() {
               setInvExpanded(false);
             }
           }}
-          className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+          title={collapsed ? 'Produk & Stok Barang' : undefined}
+          aria-label="Produk & Stok Barang"
+          className={`w-full flex items-center rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+            collapsed ? 'justify-center p-2.5' : 'justify-between gap-2 px-3 py-2'
+          } ${
             invActive
               ? 'bg-teal-50 text-teal-800 font-semibold'
               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -1343,16 +1380,17 @@ function MainApp() {
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <Boxes className="w-4 h-4 shrink-0" />
-            <span className="truncate">Produk & Stok Barang</span>
+            {!collapsed && <span className="truncate">Produk & Stok Barang</span>}
           </span>
-          {invExpanded ? (
-            <ChevronDown className="w-3.5 h-3.5 shrink-0" />
-          ) : (
-            <ChevronRight className="w-3.5 h-3.5 shrink-0" />
-          )}
+          {!collapsed &&
+            (invExpanded ? (
+              <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+            ))}
         </button>
 
-        {invExpanded && (
+        {invExpanded && !collapsed && (
           <div className="mt-1 ml-4 pl-2.5 border-l border-slate-200 space-y-0.5">
             {INVENTORY_SUBMENUS.map((sub) => {
               const active = toInventorySubRoute(route) === sub.id && invActive;
@@ -1386,7 +1424,11 @@ function MainApp() {
             <button
               key={item.id}
               onClick={() => navigateTo(item.id)}
-              className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              title={collapsed ? item.label : undefined}
+              aria-label={item.label}
+              className={`relative w-full flex items-center rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                collapsed ? 'justify-center p-2.5' : 'justify-between gap-2.5 px-3 py-2'
+              } ${
                 active
                   ? 'bg-teal-50 text-teal-800 font-semibold'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -1394,12 +1436,15 @@ function MainApp() {
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
+                {!collapsed && <span className="truncate">{item.label}</span>}
               </span>
-              {badge > 0 && (
+              {!collapsed && badge > 0 && (
                 <span className="text-[11px] font-semibold tabular-nums text-amber-700">
                   {badge}
                 </span>
+              )}
+              {collapsed && badge > 0 && (
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-amber-500" />
               )}
             </button>
           );
@@ -1410,23 +1455,33 @@ function MainApp() {
             setMobileMenuOpen(false);
             openOps('schedule');
           }}
-          className="w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          title={
+            collapsed
+              ? `Jam & Tutup Operasional (${opsSchedule.isOpen ? 'Buka' : 'Tutup'})`
+              : undefined
+          }
+          aria-label="Jam & Tutup Operasional"
+          className={`w-full flex items-center rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+            collapsed ? 'justify-center p-2.5' : 'justify-between gap-2.5 px-3 py-2'
+          }`}
         >
           <span className="flex items-center gap-2.5 min-w-0">
             <Clock className="w-4 h-4 shrink-0 text-teal-700" />
-            <span className="truncate">Jam & Tutup Operasional</span>
+            {!collapsed && <span className="truncate">Jam & Tutup Operasional</span>}
           </span>
-          <span
-            className={`text-[10px] font-bold tabular-nums ${
-              opsSchedule.isOpen ? 'text-emerald-700' : 'text-rose-600'
-            }`}
-          >
-            {opsClosingProgress
-              ? `${opsClosingProgress.done}/${opsClosingProgress.total}`
-              : opsSchedule.isOpen
-                ? 'Buka'
-                : 'Tutup'}
-          </span>
+          {!collapsed && (
+            <span
+              className={`text-[10px] font-bold tabular-nums ${
+                opsSchedule.isOpen ? 'text-emerald-700' : 'text-rose-600'
+              }`}
+            >
+              {opsClosingProgress
+                ? `${opsClosingProgress.done}/${opsClosingProgress.total}`
+                : opsSchedule.isOpen
+                  ? 'Buka'
+                  : 'Tutup'}
+            </span>
+          )}
         </button>
       </div>
     </nav>
@@ -1434,45 +1489,91 @@ function MainApp() {
 
   return (
     <div className="min-h-screen bg-[#f5f6f8] text-slate-900 flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r border-slate-200 bg-white sticky top-0 h-screen no-print">
-        <div className="px-4 py-4 border-b border-slate-200">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-teal-700 text-white flex items-center justify-center shrink-0">
+      {/* Desktop Sidebar (Auto-collapse icon rail, expands on hover or when pinned) */}
+      <aside
+        onMouseEnter={() => setSidebarHovered(true)}
+        onMouseLeave={() => setSidebarHovered(false)}
+        className={`hidden lg:flex lg:flex-col lg:shrink-0 border-r border-slate-200 bg-white sticky top-0 h-screen overflow-x-hidden transition-[width] duration-200 ease-out no-print ${
+          sidebarExpanded ? 'lg:w-64' : 'lg:w-[68px]'
+        }`}
+      >
+        <div
+          className={`border-b border-slate-200 flex items-center ${
+            sidebarCollapsed ? 'justify-center px-2 py-4' : 'justify-between gap-2 px-4 py-4'
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="h-8 w-8 rounded-lg bg-teal-700 text-white flex items-center justify-center shrink-0"
+              title={sidebarCollapsed ? settings.storeName : undefined}
+            >
               <ShoppingBag className="w-4 h-4" />
             </div>
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-slate-900 truncate">{settings.storeName}</div>
-              <div className="text-[11px] text-slate-500 truncate">
-                {profile.role === 'owner' ? 'Owner' : 'Kasir'} · Smart Counter
+            {!sidebarCollapsed && (
+              <div className="min-w-0">
+                <div className="text-sm font-bold text-slate-900 truncate">{settings.storeName}</div>
+                <div className="text-[11px] text-slate-500 truncate">
+                  {profile.role === 'owner' ? 'Owner' : 'Kasir'} · Smart Counter
+                </div>
               </div>
-            </div>
+            )}
           </div>
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={toggleSidebarPin}
+              title={
+                sidebarPinned
+                  ? 'Kembali ke mode auto (ciutkan saat tidak disentuh)'
+                  : 'Sematkan sidebar agar tetap terbuka'
+              }
+              aria-label={sidebarPinned ? 'Aktifkan mode auto sidebar' : 'Sematkan sidebar'}
+              className={`p-1.5 rounded-lg transition-colors shrink-0 cursor-pointer ${
+                sidebarPinned
+                  ? 'bg-teal-50 text-teal-700 hover:bg-teal-100'
+                  : 'text-slate-400 hover:bg-slate-100 hover:text-slate-700'
+              }`}
+            >
+              {sidebarPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
+            </button>
+          )}
         </div>
 
-        {renderSidebarLinks()}
+        {renderSidebarLinks(sidebarCollapsed)}
 
-        <div className="p-3 border-t border-slate-200 space-y-1.5">
-          <div className="px-2 py-1">
-            <div className="text-xs font-semibold text-slate-900 truncate">{profile.name}</div>
-            <div className="text-[11px] text-slate-500 truncate">{profile.email}</div>
-          </div>
-          <PWAInstallButton variant="sidebar" onToast={showToast} />
+        <div className={`border-t border-slate-200 space-y-1.5 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
+          {!sidebarCollapsed && (
+            <div className="px-2 py-1">
+              <div className="text-xs font-semibold text-slate-900 truncate">{profile.name}</div>
+              <div className="text-[11px] text-slate-500 truncate">{profile.email}</div>
+            </div>
+          )}
+          <PWAInstallButton variant="sidebar" compact={sidebarCollapsed} onToast={showToast} />
           <button
             type="button"
             disabled={resetBusy}
             onClick={handleSendResetForCurrentUser}
-            className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50/70 text-xs font-medium text-teal-800 hover:bg-teal-100 disabled:opacity-55 cursor-pointer"
+            title="Reset Password"
+            aria-label="Reset Password"
+            className={`w-full flex items-center justify-center rounded-lg border border-teal-200 bg-teal-50/70 text-xs font-medium text-teal-800 hover:bg-teal-100 disabled:opacity-55 cursor-pointer ${
+              sidebarCollapsed ? 'p-2' : 'gap-2 px-3 py-1.5'
+            }`}
           >
             <KeyRound className="w-3.5 h-3.5 shrink-0" />
-            {resetBusy ? 'Mengirim...' : 'Reset Password'}
+            {!sidebarCollapsed && (
+              <span className="truncate">{resetBusy ? 'Mengirim...' : 'Reset Password'}</span>
+            )}
           </button>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+            title="Keluar"
+            aria-label="Keluar"
+            className={`w-full flex items-center justify-center rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer ${
+              sidebarCollapsed ? 'p-2' : 'gap-2 px-3 py-2'
+            }`}
           >
-            <LogOut className="w-3.5 h-3.5" />
-            Keluar
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+            {!sidebarCollapsed && <span>Keluar</span>}
           </button>
         </div>
       </aside>
@@ -1497,7 +1598,7 @@ function MainApp() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {renderSidebarLinks()}
+            {renderSidebarLinks(false)}
             <div className="p-3 border-t border-slate-200 space-y-1.5">
               <PWAInstallButton variant="sidebar" onToast={showToast} />
               <button
