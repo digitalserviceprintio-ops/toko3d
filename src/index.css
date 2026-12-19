@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" important;
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -48,70 +48,73 @@
   background: rgba(100, 116, 139, 0.48);
 }
 
-/* Thermal receipt & PDF report print styles */
-@media print {
-  body * {
-    visibility: hidden;
-  }
+/* Thermal receipt & PDF report print styles (inside @layer utilities so ID/class overrides beat Tailwind important utilities) */
+@layer utilities {
+  @media print {
+    body * {
+      visibility: hidden !important;
+    }
 
-  #printable-area,
-  #printable-area *,
-  #printable-report,
-  #printable-report *,
-  #printable-closing,
-  #printable-closing * {
-    visibility: visible;
-  }
+    #printable-area,
+    #printable-area *,
+    #printable-report,
+    #printable-report *,
+    #printable-closing,
+    #printable-closing * {
+      visibility: visible !important;
+    }
 
-  #printable-area,
-  #printable-report,
-  #printable-closing {
-    position: fixed;
-    left: 0;
-    top: 0;
-    width: 100%;
-    background: #ffffff !important;
-    color: #000000 !important;
-    padding: 12px !important;
-    box-shadow: none !important;
-    border: none !important;
-    overflow: visible !important;
-    height: auto !important;
-  }
+    #printable-area,
+    #printable-report,
+    #printable-closing {
+      position: fixed !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 12px !important;
+      box-shadow: none !important;
+      border: none !important;
+      overflow: visible !important;
+    }
 
-  .print-receipt {
-    width: 78mm !important;
-    max-width: 78mm !important;
-    margin: 0 auto !important;
-    font-family: "JetBrains Mono", monospace !important;
-    font-size: 11px !important;
-    line-height: 1.35 !important;
-  }
+    .print-receipt {
+      width: 78mm !important;
+      max-width: 78mm !important;
+      margin: 0 auto !important;
+      font-family: "JetBrains Mono", monospace !important;
+      font-size: 11px !important;
+      line-height: 1.35 !important;
+    }
 
-  .print-58mm {
-    width: 56mm !important;
-    max-width: 56mm !important;
-    font-size: 10px !important;
-  }
+    .print-58mm {
+      width: 56mm !important;
+      max-width: 56mm !important;
+      font-size: 10px !important;
+    }
 
-  .print-80mm {
-    width: 78mm !important;
-    max-width: 78mm !important;
-    font-size: 11px !important;
-  }
+    .print-80mm {
+      width: 78mm !important;
+      max-width: 78mm !important;
+      font-size: 11px !important;
+    }
 
-  .print-a4 {
-    width: 190mm !important;
-    max-width: 190mm !important;
-    font-size: 12px !important;
-  }
+    .print-a4 {
+      width: 190mm !important;
+      max-width: 190mm !important;
+      font-size: 12px !important;
+    }
 
-  .print-copy-break {
-    page-break-after: always;
-    break-after: page;
-  }
+    .print-copy-break {
+      page-break-after: always !important;
+      break-after: page !important;
+    }
 
-  .no-print {
-    display: none !important;
+    .no-print {
+      display: none !important;
+    }
   }
 }

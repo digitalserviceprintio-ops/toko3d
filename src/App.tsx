@@ -962,15 +962,16 @@ function MainApp() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => openDrawer('queue')}
-              className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              className="relative inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              aria-label="List Antrian"
             >
-              <Users className="w-3.5 h-3.5 text-teal-700" />
+              <Users className="w-3.5 h-3.5 text-teal-700 shrink-0" />
               <span className="hidden md:inline">List Antrian</span>
-              <span className="md:hidden">Antrian</span>
+              <span className="hidden sm:inline md:hidden">Antrian</span>
               {activeQueue.length > 0 && (
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-teal-700 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                   {activeQueue.length}
@@ -981,13 +982,14 @@ function MainApp() {
             <button
               type="button"
               onClick={() => openDrawer('history')}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              aria-label="Riwayat Pelanggan"
             >
-              <History className="w-3.5 h-3.5 text-slate-600" />
+              <History className="w-3.5 h-3.5 text-slate-600 shrink-0" />
               <span className="hidden lg:inline">Riwayat Pelanggan</span>
-              <span className="lg:hidden">Riwayat</span>
+              <span className="hidden sm:inline lg:hidden">Riwayat</span>
               {guestSales.length > 0 && (
-                <span className="text-[11px] font-bold text-teal-700 tabular-nums">
+                <span className="hidden sm:inline text-[11px] font-bold text-teal-700 tabular-nums">
                   ({guestSales.length})
                 </span>
               )}
@@ -996,11 +998,12 @@ function MainApp() {
             <button
               type="button"
               onClick={() => openReports('owner')}
-              className="relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              className="relative inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+              aria-label="Laporan"
             >
-              <ClipboardList className="w-3.5 h-3.5 text-teal-700" />
+              <ClipboardList className="w-3.5 h-3.5 text-teal-700 shrink-0" />
               <span className="hidden lg:inline">Laporan</span>
-              <span className="lg:hidden">Lap</span>
+              <span className="hidden sm:inline lg:hidden">Lap</span>
               {unreadReportsCount > 0 && (
                 <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-amber-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
                   {unreadReportsCount}
@@ -1011,14 +1014,14 @@ function MainApp() {
             <button
               type="button"
               onClick={() => openOps('schedule')}
-              className={`relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer ${
+              className={`relative inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap cursor-pointer ${
                 opsSchedule.isOpen
                   ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100/70'
                   : 'border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100'
               }`}
               aria-label="Jam operasional dan tutup operasional"
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden xl:inline">Operasional</span>
               <span className="text-[10px] font-bold tabular-nums">
                 {opsClosingProgress
@@ -1033,9 +1036,9 @@ function MainApp() {
               type="button"
               onClick={handleLogin}
               disabled={authBusy}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-teal-700 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-teal-700 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60 whitespace-nowrap cursor-pointer"
             >
-              <LogIn className="w-3.5 h-3.5" />
+              <LogIn className="w-3.5 h-3.5 shrink-0" />
               <span>{authBusy ? 'Masuk...' : 'Masuk'}</span>
             </button>
           </div>
