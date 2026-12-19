@@ -1,0 +1,6 @@
+{
+  "name": "Virtual Store 3D",
+  "description": "Smart Counter & Retail Management — Aplikasi manajemen konter, POS, layanan digital, tarik tunai, persediaan moving-average, akuntansi double-entry, dan simulasi toko 3D interaktif.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

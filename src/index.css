@@ -1,0 +1,117 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.48);
+}
+
+/* Thermal receipt & PDF report print styles */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-area,
+  #printable-area *,
+  #printable-report,
+  #printable-report *,
+  #printable-closing,
+  #printable-closing * {
+    visibility: visible;
+  }
+
+  #printable-area,
+  #printable-report,
+  #printable-closing {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 12px !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+    height: auto !important;
+  }
+
+  .print-receipt {
+    width: 78mm !important;
+    max-width: 78mm !important;
+    margin: 0 auto !important;
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+  }
+
+  .print-58mm {
+    width: 56mm !important;
+    max-width: 56mm !important;
+    font-size: 10px !important;
+  }
+
+  .print-80mm {
+    width: 78mm !important;
+    max-width: 78mm !important;
+    font-size: 11px !important;
+  }
+
+  .print-a4 {
+    width: 190mm !important;
+    max-width: 190mm !important;
+    font-size: 12px !important;
+  }
+
+  .print-copy-break {
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna toko dengan hak akses Owner atau Kasir",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["owner", "kasir"] },
+        "active": { "type": "boolean" },
+        "storeId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "name", "email", "role", "active", "storeId", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Pengaturan identitas konter dan batas persetujuan owner",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "address": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "receiptFooter": { "type": "string", "maxLength": 200 },
+        "requireApprovalForVoid": { "type": "boolean" },
+        "requireApprovalForAdjustment": { "type": "boolean" },
+        "expenseApprovalLimit": { "type": "integer" },
+        "initialized": { "type": "boolean" },
+        "demoSeeded": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["storeName", "tagline", "address", "phone", "receiptFooter", "requireApprovalForVoid", "requireApprovalForAdjustment", "expenseApprovalLimit", "initialized", "ownerUid", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Kategori produk fisik konter",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Barang fisik retail dengan HPP rata-rata bergerak (moving average)",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "maxLength": 48, "pattern": "^[A-Za-z0-9_\\-]+$" },
+        "barcode": { "type": "string", "maxLength": 48 },
+        "name": { "type": "string", "maxLength": 120 },
+        "categoryId": { "type": "string", "maxLength": 64 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "unit": { "type": "string", "maxLength": 24 },
+        "avgCost": { "type": "integer" },
+        "sellPrice": { "type": "integer" },
+        "stockQty": { "type": "integer" },
+        "minStock": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["sku", "name", "categoryId", "categoryName", "unit", "avgCost", "sellPrice", "stockQty", "minStock", "active", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Pemasok barang konter",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 120 },
+        "contact": { "type": "string", "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["name", "createdAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Transaksi pembelian & penerimaan stok",
+      "type": "object",
+      "properties": {
+        "purchaseNo": { "type": "string", "maxLength": 48 },
+        "supplierId": { "type": "string", "maxLength": 64 },
+        "supplierName": { "type": "string", "maxLength": 120 },
+        "paymentMethod": { "type": "string", "enum": ["cash", "transfer", "credit"] },
+        "cashAccountId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["received", "returned"] },
+        "totalAmount": { "type": "integer" },
+        "notes": { "type": "string", "maxLength": 240 },
+        "idempotencyKey": { "type": "string", "maxLength": 80 },
+        "items": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["purchaseNo", "supplierId", "supplierName", "paymentMethod", "status", "totalAmount", "idempotencyKey", "items", "createdBy", "createdAt"]
+    },
+    "InventoryMovement": {
+      "title": "InventoryMovement",
+      "description": "Mutasi stok immutable",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "maxLength": 64 },
+        "productName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["IN", "OUT", "ADJUST", "PURCHASE_RETURN", "SALE_RETURN", "OPNAME"] },
+        "qtyDelta": { "type": "integer" },
+        "qtyBefore": { "type": "integer" },
+        "qtyAfter": { "type": "integer" },
+        "unitCost": { "type": "integer" },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "notes": { "type": "string", "maxLength": 200 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["productId", "productName", "type", "qtyDelta", "qtyBefore", "qtyAfter", "unitCost", "referenceType", "referenceId", "createdBy", "createdAt"]
+    },
+    "CashAccount": {
+      "title": "CashAccount",
+      "description": "Akun kas, bank, e-wallet, saldo layanan, dan clearing settlement",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 24 },
+        "name": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["cash", "bank", "ewallet", "service", "clearing"] },
+        "coaCode": { "type": "string", "maxLength": 16 },
+        "balance": { "type": "integer" },
+        "accountNumber": { "type": "string", "maxLength": 64 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["code", "name", "type", "coaCode", "balance", "active", "updatedAt"]
+    },
+    "CashMovement": {
+      "title": "CashMovement",
+      "description": "Riwayat mutasi saldo akun kas dan rekening",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "string", "maxLength": 64 },
+        "accountName": { "type": "string", "maxLength": 100 },
+        "type": { "type": "string", "enum": ["IN", "OUT", "TRANSFER_IN", "TRANSFER_OUT", "CAPITAL", "EXPENSE", "ADJUST"] },
+        "amount": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 220 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["accountId", "accountName", "type", "amount", "balanceAfter", "referenceType", "referenceId", "description", "createdBy", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Pengeluaran operasional toko",
+      "type": "object",
+      "properties": {
+        "expenseNo": { "type": "string", "maxLength": 48 },
+        "category": { "type": "string", "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 240 },
+        "amount": { "type": "integer" },
+        "cashAccountId": { "type": "string", "maxLength": 64 },
+        "cashAccountName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pending_approval", "posted", "rejected"] },
+        "receiptRef": { "type": "string", "maxLength": 120 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["expenseNo", "category", "description", "amount", "cashAccountId", "cashAccountName", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Shift": {
+      "title": "Shift",
+      "description": "Shift kasir dan rekonsiliasi fisik kas saat tutup shift",
+      "type": "object",
+      "properties": {
+        "shiftNo": { "type": "string", "maxLength": 48 },
+        "cashierUid": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 100 },
+        "openingCash": { "type": "integer" },
+        "expectedCash": { "type": "integer" },
+        "physicalCash": { "type": "integer" },
+        "variance": { "type": "integer" },
+        "varianceNote": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["open", "submitted", "approved"] },
+        "cashSalesTotal": { "type": "integer" },
+        "cashWithdrawalsOut": { "type": "integer" },
+        "cashDepositsIn": { "type": "integer" },
+        "openedAt": { "type": "string" },
+        "closedAt": { "type": "string" },
+        "approvedBy": { "type": "string", "maxLength": 128 },
+        "approvedAt": { "type": "string" }
+      },
+      "required": ["shiftNo", "cashierUid", "cashierName", "openingCash", "expectedCash", "status", "cashSalesTotal", "cashWithdrawalsOut", "cashDepositsIn", "openedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Transaksi penjualan barang fisik POS dengan dukungan split payment",
+      "type": "object",
+      "properties": {
+        "invoiceNo": { "type": "string", "maxLength": 48 },
+        "shiftId": { "type": "string", "maxLength": 64 },
+        "cashierUid": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 100 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "integer" },
+        "discount": { "type": "integer" },
+        "total": { "type": "integer" },
+        "totalCogs": { "type": "integer" },
+        "payments": { "type": "array" },
+        "cashReceived": { "type": "integer" },
+        "changeAmount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["posted", "void_pending", "voided", "returned"] },
+        "notes": { "type": "string", "maxLength": 240 },
+        "idempotencyKey": { "type": "string", "maxLength": 80 },
+        "journalId": { "type": "string", "maxLength": 64 },
+        "reversalJournalId": { "type": "string", "maxLength": 64 },
+        "voidReason": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["invoiceNo", "shiftId", "cashierUid", "cashierName", "customerName", "items", "subtotal", "discount", "total", "totalCogs", "payments", "cashReceived", "changeAmount", "status", "idempotencyKey", "createdAt", "updatedAt"]
+    },
+    "ServiceTransaction": {
+      "title": "ServiceTransaction",
+      "description": "Transaksi layanan konter manual (pulsa, token, tagihan, transfer, e-wallet, tarik tunai)",
+      "type": "object",
+      "properties": {
+        "trxNo": { "type": "string", "maxLength": 48 },
+        "idempotencyKey": { "type": "string", "maxLength": 80 },
+        "shiftId": { "type": "string", "maxLength": 64 },
+        "cashierUid": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 100 },
+        "serviceType": { "type": "string", "enum": ["pulsa", "token_listrik", "tagihan", "transfer", "ewallet", "tarik_tunai"] },
+        "provider": { "type": "string", "maxLength": 80 },
+        "destination": { "type": "string", "maxLength": 80 },
+        "customerName": { "type": "string", "maxLength": 100 },
+        "principalAmount": { "type": "integer" },
+        "costAmount": { "type": "integer" },
+        "serviceFee": { "type": "integer" },
+        "totalCustomerPay": { "type": "integer" },
+        "sourceAccountId": { "type": "string", "maxLength": 64 },
+        "sourceAccountName": { "type": "string", "maxLength": 100 },
+        "settlementAccountId": { "type": "string", "maxLength": 64 },
+        "handoverMethod": { "type": "string", "enum": ["cash", "transfer", "qris"] },
+        "referenceNo": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "pending", "success", "failed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 240 },
+        "journalId": { "type": "string", "maxLength": 64 },
+        "reversalJournalId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["trxNo", "idempotencyKey", "shiftId", "cashierUid", "cashierName", "serviceType", "provider", "destination", "principalAmount", "costAmount", "serviceFee", "totalCustomerPay", "sourceAccountId", "sourceAccountName", "handoverMethod", "referenceNo", "status", "createdAt", "updatedAt"]
+    },
+    "ChartOfAccount": {
+      "title": "ChartOfAccount",
+      "description": "Bagan akun akuntansi double-entry",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 16, "pattern": "^[0-9]{4}$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "enum": ["asset", "liability", "equity", "revenue", "expense"] },
+        "normalBalance": { "type": "string", "enum": ["debit", "credit"] },
+        "isSystem": { "type": "boolean" },
+        "balance": { "type": "integer" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["code", "name", "category", "normalBalance", "isSystem", "balance", "updatedAt"]
+    },
+    "JournalEntry": {
+      "title": "JournalEntry",
+      "description": "Jurnal akuntansi berpasangan immutable (debit == kredit)",
+      "type": "object",
+      "properties": {
+        "journalNo": { "type": "string", "maxLength": 48 },
+        "date": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 260 },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "totalDebit": { "type": "integer" },
+        "totalCredit": { "type": "integer" },
+        "isReversal": { "type": "boolean" },
+        "reversesJournalId": { "type": "string", "maxLength": 64 },
+        "idempotencyKey": { "type": "string", "maxLength": 80 },
+        "lines": { "type": "array" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["journalNo", "date", "description", "referenceType", "referenceId", "totalDebit", "totalCredit", "isReversal", "idempotencyKey", "lines", "createdBy", "createdAt"]
+    },
+    "Approval": {
+      "title": "Approval",
+      "description": "Permintaan persetujuan owner untuk aksi sensitif",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["void_sale", "return_sale", "stock_opname", "stock_adjust", "expense", "shift_variance", "balance_adjust"] },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 140 },
+        "reason": { "type": "string", "maxLength": 260 },
+        "amount": { "type": "integer" },
+        "requestedBy": { "type": "string", "maxLength": 128 },
+        "requestedByName": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "decisionNote": { "type": "string", "maxLength": 240 },
+        "decidedBy": { "type": "string", "maxLength": 128 },
+        "decidedAt": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["type", "referenceType", "referenceId", "title", "reason", "amount", "requestedBy", "requestedByName", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Jejak audit immutable untuk seluruh aktivitas penting",
+      "type": "object",
+      "properties": {
+        "action": { "type": "string", "maxLength": 64 },
+        "entityType": { "type": "string", "maxLength": 40 },
+        "entityId": { "type": "string", "maxLength": 64 },
+        "summary": { "type": "string", "maxLength": 260 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "actorRole": { "type": "string", "enum": ["owner", "kasir"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["action", "entityType", "entityId", "summary", "actorUid", "actorName", "actorRole", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Notifikasi operasional toko",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 240 },
+        "level": { "type": "string", "enum": ["info", "warning", "alert"] },
+        "targetRole": { "type": "string", "enum": ["all", "owner", "kasir"] },
+        "read": { "type": "boolean" },
+        "referenceType": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["title", "message", "level", "targetRole", "read", "createdAt"]
+    },
+    "StoreEvent": {
+      "title": "StoreEvent",
+      "description": "Event transaksi nyata yang memicu animasi simulasi toko 3D",
+      "type": "object",
+      "properties": {
+        "eventType": { "type": "string", "enum": ["SALE_CREATED", "PRODUCT_ADDED", "PAYMENT_SUCCESS", "CASH_WITHDRAWAL", "DIGITAL_SERVICE", "STOCK_IN", "SHIFT_OPENED", "SHIFT_CLOSED", "REVERSAL_POSTED"] },
+        "label": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "integer" },
+        "zone": { "type": "string", "enum": ["entrance", "cashier", "service", "rack", "warehouse", "owner", "lounge"] },
+        "referenceId": { "type": "string", "maxLength": 64 },
+        "actorName": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["eventType", "label", "amount", "zone", "referenceId", "actorName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Profil pengguna & peran owner/kasir" },
+    "/store_settings/{storeId}": { "schema": { "$ref": "#/entities/StoreSettings" }, "description": "Pengaturan toko tunggal" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Kategori produk fisik" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Master produk fisik dan HPP moving average" },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Master pemasok" },
+    "/purchases/{purchaseId}": { "schema": { "$ref": "#/entities/Purchase" }, "description": "Riwayat pembelian dan penerimaan stok" },
+    "/inventory_movements/{movementId}": { "schema": { "$ref": "#/entities/InventoryMovement" }, "description": "Mutasi persediaan immutable" },
+    "/cash_accounts/{accountId}": { "schema": { "$ref": "#/entities/CashAccount" }, "description": "Akun kas, bank, e-wallet, saldo layanan, dan clearing" },
+    "/cash_movements/{movementId}": { "schema": { "$ref": "#/entities/CashMovement" }, "description": "Mutasi akun kas immutable" },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Pengeluaran operasional toko" },
+    "/shifts/{shiftId}": { "schema": { "$ref": "#/entities/Shift" }, "description": "Shift kasir dan tutup kas" },
+    "/sales/{saleId}": { "schema": { "$ref": "#/entities/Sale" }, "description": "Transaksi penjualan POS" },
+    "/service_transactions/{trxId}": { "schema": { "$ref": "#/entities/ServiceTransaction" }, "description": "Transaksi layanan konter dan tarik tunai manual" },
+    "/chart_of_accounts/{code}": { "schema": { "$ref": "#/entities/ChartOfAccount" }, "description": "Bagan akun double-entry" },
+    "/journal_entries/{journalId}": { "schema": { "$ref": "#/entities/JournalEntry" }, "description": "Jurnal umum dan otomatis yang seimbang dan immutable" },
+    "/approvals/{approvalId}": { "schema": { "$ref": "#/entities/Approval" }, "description": "Antrean persetujuan owner" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Audit log immutable" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "Notifikasi toko" },
+    "/store_events/{eventId}": { "schema": { "$ref": "#/entities/StoreEvent" }, "description": "Event transaksi untuk visualisasi toko 3D" }
+  }
+}
