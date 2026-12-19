@@ -155,10 +155,12 @@ export default function SettingsView({
                 <div className="text-slate-500">{u.email}</div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="uppercase font-medium text-slate-700">{u.role}</span>
+                <span className="uppercase font-medium text-slate-700">
+                  {u.role === 'owner' ? 'Admin (Owner)' : 'Kasir'}
+                </span>
                 {u.uid !== profile.uid && (
-                  <button onClick={() => toggleUserRole(u)} className="text-teal-700 hover:underline">
-                    Ubah ke {u.role === 'owner' ? 'Kasir' : 'Owner'}
+                  <button onClick={() => toggleUserRole(u)} className="text-teal-700 hover:underline cursor-pointer">
+                    Ubah ke {u.role === 'owner' ? 'Kasir' : 'Admin'}
                   </button>
                 )}
               </div>

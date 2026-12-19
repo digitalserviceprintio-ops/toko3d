@@ -260,7 +260,7 @@ export default function AuthModal({
               </h2>
               <p className="text-[11px] text-slate-500 truncate">
                 {mode === 'register'
-                  ? 'Buat akun baru untuk mengelola toko & laporan'
+                  ? 'Daftar sebagai Admin (Owner) untuk mengelola toko'
                   : mode === 'reset'
                     ? 'Kirim tautan pemulihan password ke email Anda'
                     : 'Akses dashboard admin, kasir & laporan lengkap'}
@@ -483,9 +483,8 @@ export default function AuthModal({
               </label>
 
               <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-[11px] text-teal-900 leading-relaxed">
-                Akun baru otomatis mendapat peran <strong>Kasir</strong> dan memerlukan verifikasi
-                email sebelum mengakses dashboard toko. Owner dapat mengubah peran pengguna kapan saja
-                di menu Pengaturan.
+                Akun baru otomatis terdaftar sebagai <strong>Admin (Owner)</strong> dengan akses
+                penuh ke dashboard toko, produk, pegawai, dan laporan setelah verifikasi email.
               </div>
 
               <button
@@ -494,7 +493,7 @@ export default function AuthModal({
                 className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-teal-700 text-white text-xs font-bold hover:bg-teal-800 disabled:opacity-55 cursor-pointer transition-colors"
               >
                 <UserPlus className="w-4 h-4" />
-                {busy ? 'Mendaftarkan akun...' : 'Daftar Akun Baru'}
+                {busy ? 'Mendaftarkan akun...' : 'Daftar sebagai Admin'}
               </button>
             </form>
           )}

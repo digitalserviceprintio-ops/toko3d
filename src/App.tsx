@@ -1274,7 +1274,7 @@ function MainApp() {
           onClose={() => setAuthModalOpen(false)}
           onRegistered={(regEmail) =>
             showToast(
-              `Akun berhasil dibuat! Cek email ${regEmail} untuk verifikasi akun Anda.`,
+              `Akun Admin berhasil dibuat! Cek email ${regEmail} untuk verifikasi sebelum masuk ke dashboard.`,
               'success',
             )
           }

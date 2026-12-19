@@ -475,7 +475,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           (isBootstrappedOwner() && request.auth.uid == uid && incoming().role == 'owner')
-          || (request.auth.uid == uid && incoming().role == 'kasir' && incoming().active == true)
+          || (request.auth.uid == uid && incoming().role in ['owner', 'kasir'] && incoming().active == true)
           || isOwner()
         );
       allow update: if isValidId(uid) && isVerified() && isValidUserProfile(incoming())

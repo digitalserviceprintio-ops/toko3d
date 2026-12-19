@@ -229,12 +229,11 @@ export async function ensureUserProfile(user: {
     if (snap.exists()) {
       return snap.data() as UserProfile;
     }
-    const isOwnerEmail = user.email === 'digitalserviceprint.io@gmail.com';
     const profile: UserProfile = {
       uid: user.uid,
-      name: (user.displayName || user.email?.split('@')[0] || 'Pengguna').slice(0, 100),
+      name: (user.displayName || user.email?.split('@')[0] || 'Admin').slice(0, 100),
       email: (user.email || '').slice(0, 160),
-      role: isOwnerEmail ? 'owner' : 'kasir',
+      role: 'owner',
       active: true,
       storeId: DEFAULT_STORE_ID,
     };
