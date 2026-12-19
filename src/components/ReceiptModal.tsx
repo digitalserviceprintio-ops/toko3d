@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { Printer, Settings2, X } from 'lucide-react';
+import { Bluetooth, BluetoothConnected, Printer, Settings2, X } from 'lucide-react';
 import type { Sale, ServiceTransaction, StoreSettings } from '../types';
 import { formatDateTime, formatIDR, SERVICE_TYPE_LABELS } from '../lib/format';
 import {
   loadPrinterSettings,
+  savePrinterSettings,
   subscribePrinterSettings,
   type PrinterSettings,
 } from '../lib/printerSettings';
+import {
+  getBluetoothPrinterState,
+  printReceiptBluetooth,
+  subscribeBluetoothPrinterState,
+  type BluetoothPrinterState,
+} from '../lib/bluetoothPrinter';
 import PrinterSettingsPanel from './PrinterSettingsPanel';
 
 interface ReceiptModalProps {
@@ -27,14 +34,47 @@ export default function ReceiptModal({
   onClose,
 }: ReceiptModalProps) {
   const [printer, setPrinter] = useState<PrinterSettings>(() => loadPrinterSettings());
+  const [btState, setBtState] = useState<BluetoothPrinterState>(() => getBluetoothPrinterState());
+  const [btBusy, setBtBusy] = useState(false);
   const [showPrinterSettings, setShowPrinterSettings] = useState(false);
   const [autoPrintPending, setAutoPrintPending] = useState(false);
   const autoPrintedKeyRef = useRef<string | null>(null);
   const printTimerRef = useRef<number | null>(null);
 
   useEffect(() => subscribePrinterSettings(setPrinter), []);
+  useEffect(() => subscribeBluetoothPrinterState(setBtState), []);
 
   const receiptKey = sale?.id || service?.id || null;
+
+  const handlePrintBluetooth = async () => {
+    if (!sale && !service) return;
+    setBtBusy(true);
+    try {
+      await printReceiptBluetooth({ settings, printer, sale, service });
+      const latestBt = getBluetoothPrinterState();
+      if (latestBt.deviceName && latestBt.deviceName !== printer.bluetoothDeviceName) {
+        const next: PrinterSettings = {
+          ...printer,
+          connectionType: 'bluetooth',
+          bluetoothDeviceName: latestBt.deviceName,
+          printerName: latestBt.deviceName,
+        };
+        setPrinter(next);
+        savePrinterSettings(next);
+      }
+      onToast?.(
+        `Struk berhasil dicetak ke printer Bluetooth${latestBt.deviceName ? ` (${latestBt.deviceName})` : ''}.`,
+        'success',
+      );
+    } catch (err) {
+      onToast?.(
+        err instanceof Error ? err.message : 'Gagal mencetak struk via Bluetooth.',
+        'error',
+      );
+    } finally {
+      setBtBusy(false);
+    }
+  };
 
   useEffect(() => {
     if (!receiptKey) {
@@ -58,7 +98,27 @@ export default function ReceiptModal({
       printTimerRef.current = window.setTimeout(() => {
         setAutoPrintPending(false);
         printTimerRef.current = null;
-        window.print();
+        if (printer.connectionType === 'bluetooth') {
+          if (getBluetoothPrinterState().connected) {
+            void printReceiptBluetooth({ settings, printer, sale, service })
+              .then(() => {
+                onToast?.('Struk otomatis dicetak ke printer Bluetooth.', 'success');
+              })
+              .catch((err) => {
+                onToast?.(
+                  err instanceof Error ? err.message : 'Gagal cetak otomatis Bluetooth.',
+                  'error',
+                );
+              });
+          } else {
+            onToast?.(
+              'Printer Bluetooth belum terhubung. Klik "Cetak BT" untuk menghubungkan & mencetak.',
+              'error',
+            );
+          }
+        } else {
+          window.print();
+        }
       }, 650);
     }
 
@@ -68,7 +128,7 @@ export default function ReceiptModal({
         printTimerRef.current = null;
       }
     };
-  }, [receiptKey, autoPrintOnOpen, printer.autoPrint]);
+  }, [receiptKey, autoPrintOnOpen, printer.autoPrint, printer.connectionType]);
 
   const cancelAutoPrint = () => {
     if (printTimerRef.current) {
@@ -221,7 +281,12 @@ export default function ReceiptModal({
               {sale ? `Nota ${sale.invoiceNo}` : `Bukti Layanan ${service?.trxNo}`}
             </h3>
             <p className="text-[10px] text-slate-500 truncate">
-              {printer.printerName} · {printer.paperWidth === 'a4' ? 'A4' : printer.paperWidth} · {printer.copies} lbr
+              {printer.connectionType === 'bluetooth'
+                ? btState.connected
+                  ? `BT: ${btState.deviceName}`
+                  : 'BT: Belum terhubung'
+                : printer.printerName}{' '}
+              · {printer.paperWidth === 'a4' ? 'A4' : printer.paperWidth} · {printer.copies} lbr
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -266,9 +331,10 @@ export default function ReceiptModal({
         )}
 
         {showPrinterSettings && (
-          <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 no-print shrink-0">
+          <div className="px-4 py-3 bg-slate-50 border-b border-slate-200 max-h-[48vh] overflow-y-auto no-print shrink-0">
             <PrinterSettingsPanel
               compact
+              storeName={settings.storeName}
               onTestPrint={() => window.print()}
               onToast={onToast}
             />
@@ -282,23 +348,43 @@ export default function ReceiptModal({
           {copiesList.map((copyNo) => renderReceiptBody(copyNo))}
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-t border-slate-200 bg-slate-50 no-print shrink-0">
-          <span className="text-[11px] text-slate-500">
-            {printer.autoPrint ? 'Cetak otomatis: Aktif' : 'Cetak otomatis: Manual'}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-t border-slate-200 bg-slate-50 no-print shrink-0">
+          <span className="text-[11px] text-slate-500 inline-flex items-center gap-1">
+            {btState.connected ? (
+              <>
+                <BluetoothConnected className="w-3.5 h-3.5 text-teal-700" />
+                <span className="text-teal-800 font-semibold truncate max-w-[140px]">
+                  {btState.deviceName}
+                </span>
+              </>
+            ) : (
+              <span>{printer.autoPrint ? 'Otomatis: Aktif' : 'Otomatis: Manual'}</span>
+            )}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
-              onClick={onClose}
-              className="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+              type="button"
+              disabled={btBusy}
+              onClick={handlePrintBluetooth}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border cursor-pointer disabled:opacity-55 whitespace-nowrap ${
+                printer.connectionType === 'bluetooth'
+                  ? 'bg-teal-700 border-teal-700 text-white hover:bg-teal-800'
+                  : 'bg-white border-teal-200 text-teal-800 hover:bg-teal-50'
+              }`}
             >
-              Tutup
+              <Bluetooth className="w-3.5 h-3.5" />
+              <span>{btBusy ? 'Mencetak...' : 'Cetak BT'}</span>
             </button>
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-teal-700 text-white hover:bg-teal-800 cursor-pointer"
+              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg cursor-pointer whitespace-nowrap ${
+                printer.connectionType === 'bluetooth'
+                  ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                  : 'bg-teal-700 text-white hover:bg-teal-800'
+              }`}
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Cetak / Unduh PDF</span>
+              <span>Cetak / PDF</span>
             </button>
           </div>
         </div>
