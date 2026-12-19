@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut,
+  type User as FirebaseUser,
+} from 'firebase/auth';
 import {
   collection,
   doc,
@@ -19,9 +25,11 @@ import {
   ClipboardList,
   Clock,
   History,
+  KeyRound,
   LayoutDashboard,
   LogIn,
   LogOut,
+  Mail,
   Menu,
   Monitor,
   Search,
@@ -29,11 +37,12 @@ import {
   ShieldCheck,
   ShoppingBag,
   Smartphone,
+  UserPlus,
   Users,
   Wallet,
   X,
 } from 'lucide-react';
-import { auth, db, googleProvider } from './lib/firebase';
+import { auth, db } from './lib/firebase';
 import {
   computeFinancialStatements,
   DEFAULT_CASH_ACCOUNTS,
@@ -88,6 +97,7 @@ import ReceiptModal from './components/ReceiptModal';
 import QueueHistoryDrawer, { type QueueHistoryTab } from './components/QueueHistoryDrawer';
 import StaffReportsDrawer, { type StaffReportTab } from './components/StaffReportsDrawer';
 import OperationalHoursDrawer, { type OperationalTab } from './components/OperationalHoursDrawer';
+import AuthModal, { mapFirebaseAuthError, type AuthModalMode } from './components/AuthModal';
 import type { CatalogServiceRequest } from './components/CustomerCatalogModal';
 import {
   buildDirectCashierSale,
@@ -205,7 +215,11 @@ const ROUTE_TITLES: Record<NavRoute, string> = {
 
 function MainApp() {
   const [authReady, setAuthReady] = useState(false);
-  const [authBusy, setAuthBusy] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('login');
+  const [pendingVerifyUser, setPendingVerifyUser] = useState<FirebaseUser | null>(null);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
   const [authError, setAuthError] = useState('');
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
@@ -453,28 +467,40 @@ function MainApp() {
     });
   };
 
+  const loadAuthenticatedProfile = async (fbUser: FirebaseUser) => {
+    const p = await ensureUserProfile({
+      uid: fbUser.uid,
+      email: fbUser.email,
+      displayName: fbUser.displayName,
+    });
+    setProfile(p);
+    setPendingVerifyUser(null);
+    if (p.role === 'owner') {
+      await initializeStoreBaseData(p);
+    }
+    if (p.role !== 'owner') {
+      setRoute((curr) => (curr === 'accounting' ? 'pos' : curr));
+    }
+  };
+
   // Auth listener
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
       setAuthError('');
       if (!fbUser) {
         setProfile(null);
+        setPendingVerifyUser(null);
+        setAuthReady(true);
+        return;
+      }
+      if (!fbUser.emailVerified) {
+        setProfile(null);
+        setPendingVerifyUser(fbUser);
         setAuthReady(true);
         return;
       }
       try {
-        const p = await ensureUserProfile({
-          uid: fbUser.uid,
-          email: fbUser.email,
-          displayName: fbUser.displayName,
-        });
-        setProfile(p);
-        if (p.role === 'owner') {
-          await initializeStoreBaseData(p);
-        }
-        if (p.role !== 'owner') {
-          setRoute((curr) => (curr === 'accounting' ? 'pos' : curr));
-        }
+        await loadAuthenticatedProfile(fbUser);
       } catch (err) {
         setAuthError(
           err instanceof Error
@@ -860,25 +886,76 @@ function MainApp() {
       .slice(0, 5);
   }, [globalSearch, products]);
 
-  const handleLogin = async () => {
-    setAuthBusy(true);
+  const openAuthModal = (mode: AuthModalMode = 'login') => {
+    setAuthError('');
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
+
+  const handleResendVerification = async () => {
+    if (!pendingVerifyUser) return;
+    setVerifyBusy(true);
+    try {
+      await sendEmailVerification(pendingVerifyUser);
+      showToast(
+        `Email verifikasi dikirim ulang ke ${pendingVerifyUser.email ?? 'alamat email Anda'}.`,
+        'success',
+      );
+    } catch (err) {
+      showToast(mapFirebaseAuthError(err), 'error');
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleCheckEmailVerified = async () => {
+    const current = auth.currentUser ?? pendingVerifyUser;
+    if (!current) return;
+    setVerifyBusy(true);
     setAuthError('');
     try {
-      await signInWithPopup(auth, googleProvider);
+      await current.reload();
+      if (!current.emailVerified) {
+        showToast('Email belum terverifikasi. Klik tautan di inbox/spam Anda terlebih dahulu.', 'error');
+        return;
+      }
+      await current.getIdToken(true);
+      await loadAuthenticatedProfile(current);
+      showToast('Email terverifikasi! Selamat datang di dashboard toko.', 'success');
     } catch (err) {
-      setAuthError(
-        err instanceof Error
-          ? err.message
-          : 'Gagal masuk dengan Google. Pastikan popup tidak diblokir.',
-      );
+      setAuthError(mapFirebaseAuthError(err));
     } finally {
-      setAuthBusy(false);
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleSendResetForCurrentUser = async () => {
+    if (!profile?.email) return;
+    const hasPasswordProvider = (auth.currentUser?.providerData ?? []).some(
+      (pd) => pd.providerId === 'password',
+    );
+    if (!hasPasswordProvider) {
+      showToast(
+        'Akun ini masuk menggunakan Google. Pengaturan password dikelola langsung dari akun Google Anda.',
+        'error',
+      );
+      return;
+    }
+    setResetBusy(true);
+    try {
+      await sendPasswordResetEmail(auth, profile.email);
+      showToast(`Tautan reset password dikirim ke ${profile.email}.`, 'success');
+    } catch (err) {
+      showToast(mapFirebaseAuthError(err), 'error');
+    } finally {
+      setResetBusy(false);
     }
   };
 
   const handleLogout = async () => {
     try {
       await signOut(auth);
+      setPendingVerifyUser(null);
       setRoute('dashboard');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Gagal keluar.', 'error');
@@ -1034,15 +1111,61 @@ function MainApp() {
 
             <button
               type="button"
-              onClick={handleLogin}
-              disabled={authBusy}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-teal-700 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-60 whitespace-nowrap cursor-pointer"
+              onClick={() => openAuthModal('register')}
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-xs font-semibold text-teal-800 hover:bg-teal-100 whitespace-nowrap cursor-pointer"
+            >
+              <UserPlus className="w-3.5 h-3.5 shrink-0" />
+              <span>Daftar</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => openAuthModal('login')}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-teal-700 text-xs font-semibold text-white hover:bg-teal-800 whitespace-nowrap cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5 shrink-0" />
-              <span>{authBusy ? 'Masuk...' : 'Masuk'}</span>
+              <span>Masuk</span>
             </button>
           </div>
         </header>
+
+        {pendingVerifyUser && (
+          <div className="px-3 sm:px-5 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2 no-print shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <Mail className="w-4 h-4 text-amber-700 shrink-0" />
+              <span className="break-words">
+                Akun <strong>{pendingVerifyUser.email}</strong> menunggu verifikasi email sebelum
+                masuk ke dashboard.
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                disabled={verifyBusy}
+                onClick={handleCheckEmailVerified}
+                className="px-2.5 py-1 rounded-lg bg-amber-700 text-white font-semibold hover:bg-amber-800 disabled:opacity-55 whitespace-nowrap cursor-pointer"
+              >
+                {verifyBusy ? 'Memeriksa...' : 'Sudah Verifikasi'}
+              </button>
+              <button
+                type="button"
+                disabled={verifyBusy}
+                onClick={handleResendVerification}
+                className="px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-amber-900 font-semibold hover:bg-amber-100 disabled:opacity-55 whitespace-nowrap cursor-pointer"
+              >
+                Kirim Ulang
+              </button>
+              <button
+                type="button"
+                disabled={verifyBusy}
+                onClick={handleLogout}
+                className="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-semibold hover:bg-slate-100 whitespace-nowrap cursor-pointer"
+              >
+                Keluar
+              </button>
+            </div>
+          </div>
+        )}
 
         {authError && (
           <div className="px-4 py-2 bg-red-50 border-b border-red-200 text-xs text-red-700 flex items-center justify-between gap-2 no-print shrink-0">
@@ -1138,6 +1261,22 @@ function MainApp() {
             setReceiptService(null);
             setAutoPrintReceipt(false);
           }}
+        />
+
+        <AuthModal
+          open={authModalOpen}
+          initialMode={authModalMode}
+          storeName={settings.storeName}
+          onClose={() => setAuthModalOpen(false)}
+          onRegistered={(regEmail) =>
+            showToast(
+              `Akun berhasil dibuat! Cek email ${regEmail} untuk verifikasi akun Anda.`,
+              'success',
+            )
+          }
+          onResetSent={(resetEmail) =>
+            showToast(`Link reset password dikirim ke ${resetEmail}.`, 'success')
+          }
         />
 
         {toast && (
@@ -1307,11 +1446,20 @@ function MainApp() {
 
         {renderSidebarLinks()}
 
-        <div className="p-3 border-t border-slate-200 space-y-2">
+        <div className="p-3 border-t border-slate-200 space-y-1.5">
           <div className="px-2 py-1">
             <div className="text-xs font-semibold text-slate-900 truncate">{profile.name}</div>
             <div className="text-[11px] text-slate-500 truncate">{profile.email}</div>
           </div>
+          <button
+            type="button"
+            disabled={resetBusy}
+            onClick={handleSendResetForCurrentUser}
+            className="w-full flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50/70 text-xs font-medium text-teal-800 hover:bg-teal-100 disabled:opacity-55 cursor-pointer"
+          >
+            <KeyRound className="w-3.5 h-3.5 shrink-0" />
+            {resetBusy ? 'Mengirim...' : 'Reset Password'}
+          </button>
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
@@ -1343,10 +1491,19 @@ function MainApp() {
               </button>
             </div>
             {renderSidebarLinks()}
-            <div className="p-3 border-t border-slate-200">
+            <div className="p-3 border-t border-slate-200 space-y-1.5">
+              <button
+                type="button"
+                disabled={resetBusy}
+                onClick={handleSendResetForCurrentUser}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-teal-200 bg-teal-50/70 text-xs font-medium text-teal-800 hover:bg-teal-100 disabled:opacity-55 cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                {resetBusy ? 'Mengirim...' : 'Reset Password'}
+              </button>
               <button
                 onClick={handleLogout}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Keluar
