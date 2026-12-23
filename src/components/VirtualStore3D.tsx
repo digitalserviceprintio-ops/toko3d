@@ -3,14 +3,19 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
+  Armchair,
   BookOpen,
-  ChevronDown,
-  ChevronUp,
-  Eye,
+  Briefcase,
+  Compass,
+  CreditCard,
+  DoorOpen,
+  Headphones,
+  LayoutGrid,
   Maximize2,
   Minimize2,
   Minus,
   Monitor,
+  Package,
   Plus,
   RotateCcw,
   ShoppingCart,
@@ -220,7 +225,8 @@ export default function VirtualStore3D({
   const mountRef = useRef<HTMLDivElement | null>(null);
   const [selectedZone, setSelectedZone] = useState<StoreZone | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
-  const [dockOpen, setDockOpen] = useState(!compact);
+  const [dockOpen, setDockOpen] = useState(false);
+  const [areaMenuHovered, setAreaMenuHovered] = useState(false);
   const [webglError, setWebglError] = useState(false);
   const [sceneReady, setSceneReady] = useState(0);
   const [catalogOpen, setCatalogOpen] = useState(false);
@@ -2952,7 +2958,7 @@ export default function VirtualStore3D({
     }
 
     return (
-      <div className="w-[264px] sm:w-[288px] rounded-2xl border border-teal-300 bg-white shadow-2xl overflow-hidden text-xs">
+      <div className="w-[264px] sm:w-[288px] max-w-[calc(100vw-24px)] rounded-2xl border border-teal-300 bg-white shadow-2xl overflow-hidden text-xs">
         <div className="px-3 py-2 bg-teal-700 text-white flex items-center justify-between gap-2">
           <div className="min-w-0 flex items-center gap-1.5">
             <span className="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-bold shrink-0">
@@ -3114,7 +3120,7 @@ export default function VirtualStore3D({
       <div
         className={`${
           boardCompact ? 'w-[218px]' : 'w-[258px] sm:w-[292px]'
-        } rounded-2xl border-2 border-slate-900 bg-slate-900/95 text-white shadow-2xl overflow-hidden text-xs transition-all`}
+        } max-w-[calc(100vw-24px)] rounded-2xl border-2 border-slate-900 bg-slate-900/95 text-white shadow-2xl overflow-hidden text-xs transition-all`}
       >
         <div className="px-3 py-2 bg-slate-800 flex items-center justify-between gap-2 border-b border-slate-700">
           <div className="min-w-0 flex items-center gap-1.5">
@@ -3550,7 +3556,11 @@ export default function VirtualStore3D({
 
       {/* Product Detail Overlay when clicking a labeled 3D rack item */}
       {selectedProduct && (
-        <div className="absolute top-14 left-3 z-20 w-64 rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-lg text-xs space-y-2">
+        <div
+          className={`absolute top-14 left-3 ${
+            compact ? '' : 'sm:left-[70px]'
+          } z-30 w-64 max-w-[calc(100vw-24px)] rounded-2xl border border-white/80 bg-white/92 backdrop-blur-xl p-3.5 shadow-xl text-xs space-y-2`}
+        >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="font-bold text-slate-900 truncate">{selectedProduct.name}</div>
@@ -3586,7 +3596,7 @@ export default function VirtualStore3D({
           {onNavigate && (
             <button
               onClick={() => onNavigate('inv_products')}
-              className="w-full py-1.5 rounded-lg bg-teal-700 text-white text-[11px] font-semibold hover:bg-teal-800 cursor-pointer"
+              className="w-full py-1.5 rounded-full bg-teal-700 text-white text-[11px] font-semibold hover:bg-teal-800 cursor-pointer"
             >
               Kelola di Daftar Produk
             </button>
@@ -3594,48 +3604,183 @@ export default function VirtualStore3D({
         </div>
       )}
 
-      {/* Collapsible Bottom Dock — Zero center occlusion */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 pointer-events-auto flex flex-col items-center max-w-[94%]">
-        <button
-          onClick={() => setDockOpen((v) => !v)}
-          className="flex items-center gap-1 px-3 py-1 mb-1 text-[11px] font-medium rounded-t-lg border border-b-0 border-slate-300/80 bg-white/95 text-slate-700 hover:text-slate-900"
-        >
-          {dockOpen ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
-          <span>{dockOpen ? 'Sembunyikan Area' : 'Pilih Area Toko'}</span>
-        </button>
+      {/* Floating Pill Side Menu Auto (Pilih Area Toko) */}
+      {(() => {
+        const zoneItems: { zone: StoreZone; label: string; Icon: typeof Compass }[] = [
+          { zone: 'entrance', label: STORE_ZONE_LABELS.entrance, Icon: DoorOpen },
+          { zone: 'cashier', label: STORE_ZONE_LABELS.cashier, Icon: CreditCard },
+          { zone: 'service', label: STORE_ZONE_LABELS.service, Icon: Headphones },
+          { zone: 'rack', label: STORE_ZONE_LABELS.rack, Icon: LayoutGrid },
+          { zone: 'warehouse', label: STORE_ZONE_LABELS.warehouse, Icon: Package },
+          { zone: 'owner', label: STORE_ZONE_LABELS.owner, Icon: Briefcase },
+          { zone: 'lounge', label: STORE_ZONE_LABELS.lounge, Icon: Armchair },
+        ];
+        const railExpanded = areaMenuHovered;
 
-        {dockOpen && (
-          <div className="flex items-center gap-1 overflow-x-auto max-w-full rounded-lg border border-slate-300/80 bg-white/95 p-1 shadow-sm">
-            <button
-              onClick={() => focusZone('overview')}
-              className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                selectedZone === null ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'
-              }`}
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Semua</span>
-            </button>
-            {(['entrance', 'cashier', 'service', 'rack', 'warehouse', 'owner', 'lounge'] as StoreZone[]).map((z) => (
-              <button
-                key={z}
-                onClick={() => focusZone(z)}
-                className={`px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  selectedZone === z ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-100'
+        return (
+          <>
+            {/* Desktop / Tablet auto-expanding floating pill side rail */}
+            {!compact && (
+              <nav
+                aria-label="Pilih area toko"
+                onMouseEnter={() => setAreaMenuHovered(true)}
+                onMouseLeave={() => setAreaMenuHovered(false)}
+                onFocusCapture={() => setAreaMenuHovered(true)}
+                onBlurCapture={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    setAreaMenuHovered(false);
+                  }
+                }}
+                className={`hidden sm:flex flex-col gap-1 absolute left-3 top-1/2 -translate-y-1/2 z-20 pointer-events-auto max-h-[calc(100%-112px)] overflow-y-auto overflow-x-hidden no-scrollbar p-1.5 border border-white/80 bg-white/76 backdrop-blur-xl shadow-[0_14px_38px_-14px_rgba(15,23,42,0.22),0_2px_6px_rgba(15,23,42,0.05),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-slate-900/[0.06] transition-[width,border-radius] duration-200 ease-out ${
+                  railExpanded ? 'w-[184px] rounded-[24px]' : 'w-[46px] rounded-full'
                 }`}
               >
-                {STORE_ZONE_LABELS[z]}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+                <div
+                  className={`flex items-center h-7 shrink-0 text-[10px] font-bold uppercase tracking-wider text-slate-500 ${
+                    railExpanded ? 'justify-between px-2.5' : 'justify-center'
+                  }`}
+                >
+                  {railExpanded ? (
+                    <>
+                      <span className="truncate">Area Toko</span>
+                      <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                    </>
+                  ) : (
+                    <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0" aria-hidden="true" />
+                  )}
+                </div>
 
-      {/* Subtle hint when collapsed */}
-      {!dockOpen && (
-        <div className="hidden" aria-hidden="true">
-          <Eye className="w-3 h-3" />
-        </div>
-      )}
+                <div
+                  className={`h-px bg-slate-900/10 shrink-0 ${railExpanded ? 'mx-2' : 'mx-1.5'}`}
+                  aria-hidden="true"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => focusZone('overview')}
+                  title={railExpanded ? undefined : 'Semua Area'}
+                  aria-label="Semua Area"
+                  aria-pressed={selectedZone === null}
+                  className={`h-8 w-full flex items-center rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    railExpanded ? 'gap-2.5 px-2.5' : 'justify-center'
+                  } ${
+                    selectedZone === null
+                      ? 'bg-slate-900 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-white/95 hover:text-slate-900'
+                  }`}
+                >
+                  <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                  {railExpanded && <span className="truncate">Semua Area</span>}
+                </button>
+
+                {zoneItems.map(({ zone, label, Icon }) => {
+                  const active = selectedZone === zone;
+                  return (
+                    <button
+                      key={zone}
+                      type="button"
+                      onClick={() => focusZone(zone)}
+                      title={railExpanded ? undefined : label}
+                      aria-label={label}
+                      aria-pressed={active}
+                      className={`h-8 w-full flex items-center rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                        railExpanded ? 'gap-2.5 px-2.5' : 'justify-center'
+                      } ${
+                        active
+                          ? 'bg-teal-700 text-white shadow-xs'
+                          : 'text-slate-700 hover:bg-white/95 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      {railExpanded && <span className="truncate">{label}</span>}
+                    </button>
+                  );
+                })}
+              </nav>
+            )}
+
+            {/* Mobile (and compact preview) floating pill toggle + auto-closing side menu */}
+            <div className={compact ? 'block' : 'sm:hidden'}>
+              {dockOpen && (
+                <div
+                  className="absolute inset-0 z-10 pointer-events-auto"
+                  onClick={() => setDockOpen(false)}
+                  aria-hidden="true"
+                />
+              )}
+              <div className="absolute bottom-3 left-3 z-20 pointer-events-auto flex flex-col-reverse items-start gap-2 max-w-[calc(100%-24px)]">
+                <button
+                  type="button"
+                  onClick={() => setDockOpen((v) => !v)}
+                  aria-expanded={dockOpen}
+                  aria-label="Pilih Area Toko"
+                  className={`inline-flex h-9 items-center gap-1.5 px-3.5 rounded-full border text-xs font-semibold backdrop-blur-xl shadow-[0_12px_30px_-10px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-slate-900/[0.06] transition-all whitespace-nowrap cursor-pointer ${
+                    dockOpen
+                      ? 'border-teal-700 bg-teal-700 text-white'
+                      : 'border-white/80 bg-white/82 text-slate-800 hover:bg-white'
+                  }`}
+                >
+                  {dockOpen ? (
+                    <X className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <Compass className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                  )}
+                  <span>
+                    {dockOpen
+                      ? 'Tutup Area'
+                      : selectedZone
+                        ? STORE_ZONE_LABELS[selectedZone]
+                        : 'Area Toko'}
+                  </span>
+                </button>
+
+                {dockOpen && (
+                  <nav
+                    aria-label="Daftar area toko"
+                    className={`flex flex-col gap-1 w-[196px] max-w-[calc(100vw-24px)] overflow-y-auto no-scrollbar rounded-[24px] border border-white/80 bg-white/84 backdrop-blur-xl p-1.5 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.28),inset_0_1px_0_rgba(255,255,255,0.95)] ring-1 ring-slate-900/[0.06] ${
+                      compact ? 'max-h-[210px]' : 'max-h-[290px]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        focusZone('overview');
+                        setDockOpen(false);
+                      }}
+                      className={`h-8 w-full flex items-center gap-2.5 px-3 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        selectedZone === null
+                          ? 'bg-slate-900 text-white shadow-xs'
+                          : 'text-slate-700 hover:bg-white/95 hover:text-slate-900'
+                      }`}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5 shrink-0" />
+                      <span>Semua Area</span>
+                    </button>
+                    {zoneItems.map(({ zone, label, Icon }) => (
+                      <button
+                        key={zone}
+                        type="button"
+                        onClick={() => {
+                          focusZone(zone);
+                          setDockOpen(false);
+                        }}
+                        className={`h-8 w-full flex items-center gap-2.5 px-3 rounded-full text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          selectedZone === zone
+                            ? 'bg-teal-700 text-white shadow-xs'
+                            : 'text-slate-700 hover:bg-white/95 hover:text-slate-900'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{label}</span>
+                      </button>
+                    ))}
+                  </nav>
+                )}
+              </div>
+            </div>
+          </>
+        );
+      })()}
 
       {catalogModalNode}
     </div>

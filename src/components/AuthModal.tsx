@@ -483,8 +483,7 @@ export default function AuthModal({
               </label>
 
               <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2 text-[11px] text-teal-900 leading-relaxed">
-                Akun baru otomatis terdaftar sebagai <strong>Admin (Owner)</strong> dengan akses
-                penuh ke dashboard toko, produk, pegawai, dan laporan setelah verifikasi email.
+                Setelah email diverifikasi, akun baru langsung menjadi <strong>Admin (Owner)</strong> dan bisa mengelola toko, barang, pegawai, serta laporan.
               </div>
 
               <button

@@ -181,7 +181,7 @@ export default function FinanceView({
       {/* Action Form + Expenses List */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <div className="xl:col-span-5 rounded-xl border border-slate-200 bg-white p-5 space-y-4">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 w-fit">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 w-fit max-w-full overflow-x-auto">
             <button onClick={() => setActionTab('expense')} className={`px-3 py-1.5 text-xs font-medium rounded-md ${actionTab === 'expense' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
               Pengeluaran
             </button>
@@ -209,7 +209,7 @@ export default function FinanceView({
                 </select>
               </div>
               <input value={expDesc} onChange={(e) => setExpDesc(e.target.value)} required placeholder="Deskripsi pengeluaran" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input type="number" min={1} value={expAmount || ''} onChange={(e) => setExpAmount(toIntIDR(e.target.value))} required placeholder="Nominal (Rp)" className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono" />
                 <select value={expAccId || cashAccounts[0]?.id || ''} onChange={(e) => setExpAccId(e.target.value)} className="rounded-lg border border-slate-200 px-3 py-2 text-xs">
                   {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}

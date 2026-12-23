@@ -247,7 +247,7 @@ export async function createPurchaseDraft(params: {
       'PURCHASE_CREATED',
       'purchases',
       purRef.id,
-      `Draft pembelian ${purchaseNo} (${params.status}) dibuat — stok belum bertambah hingga barang diterima.`,
+      `Draft pembelian ${purchaseNo} (${params.status}) dibuat. Stok baru bertambah setelah barang diterima.`,
     );
     await batch.commit();
     return purRef.id;

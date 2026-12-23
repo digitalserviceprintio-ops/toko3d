@@ -129,8 +129,8 @@ export default function AccountingView({
   if (!isOwner) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-10 text-center">
-        <h2 className="text-base font-semibold text-slate-900">Akses Khusus Owner</h2>
-        <p className="text-xs text-slate-500 mt-1">Laporan akuntansi lengkap, jurnal umum, laba rugi, dan neraca hanya dapat diakses oleh Owner.</p>
+        <h2 className="text-base font-semibold text-slate-900">Khusus Admin (Owner)</h2>
+        <p className="text-xs text-slate-500 mt-1">Menu jurnal umum, laba rugi, dan neraca hanya bisa dibuka oleh Admin.</p>
       </div>
     );
   }
@@ -139,9 +139,9 @@ export default function AccountingView({
     <div className="space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">Akuntansi Double-Entry & Laporan</h1>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900">Pembukuan & Laporan Keuangan</h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Neraca saldo: {liveStatements.trialBalance.balanced ? 'Seimbang (Debit = Kredit)' : 'Perlu tinjauan'} · Dihitung langsung dari {filteredJournals.length} jurnal terposting
+            Status neraca saldo: {liveStatements.trialBalance.balanced ? 'Seimbang (Debit = Kredit)' : 'Perlu dicek'} · Dari {filteredJournals.length} jurnal
           </p>
         </div>
 
@@ -296,8 +296,8 @@ export default function AccountingView({
         )}
 
         {tab === 'trial_balance' && (
-          <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-            <table className="w-full text-left border-collapse">
+          <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
+            <table className="w-full min-w-[540px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
                   <th className="py-3 px-4">Kode</th>
@@ -335,8 +335,8 @@ export default function AccountingView({
             <select value={selectedLedgerCode} onChange={(e) => setSelectedLedgerCode(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium">
               {coaList.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.name}</option>)}
             </select>
-            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <table className="w-full text-left border-collapse">
+            <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
                     <th className="py-3 px-4">Tanggal / Jurnal</th>
@@ -397,10 +397,12 @@ export default function AccountingView({
                   </div>
                   <div className="space-y-1 text-xs tabular-nums">
                     {j.lines.map((l, idx) => (
-                      <div key={idx} className="grid grid-cols-12 gap-2">
-                        <span className="col-span-6 text-slate-700">{l.coaCode} · {l.coaName}</span>
-                        <span className="col-span-3 text-right font-mono">{l.debit > 0 ? formatIDR(l.debit) : ''}</span>
-                        <span className="col-span-3 text-right font-mono">{l.credit > 0 ? formatIDR(l.credit) : ''}</span>
+                      <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-2">
+                        <span className="sm:col-span-6 text-slate-700">{l.coaCode} · {l.coaName}</span>
+                        <div className="flex items-center justify-between sm:contents text-[11px] sm:text-xs">
+                          <span className="sm:col-span-3 sm:text-right font-mono">{l.debit > 0 ? `Dr ${formatIDR(l.debit)}` : ''}</span>
+                          <span className="sm:col-span-3 sm:text-right font-mono">{l.credit > 0 ? `Cr ${formatIDR(l.credit)}` : ''}</span>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -414,7 +416,7 @@ export default function AccountingView({
           <div className="space-y-4">
             <form onSubmit={handleAddCoa} className="rounded-xl border border-slate-200 bg-white p-4 flex flex-wrap gap-2 no-print">
               <input value={coaCode} onChange={(e) => setCoaCode(e.target.value)} required placeholder="Kode (4 digit)" maxLength={4} className="w-32 rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono" />
-              <input value={coaName} onChange={(e) => setCoaName(e.target.value)} required placeholder="Nama akun baru" className="flex-1 min-w-[180px] rounded-lg border border-slate-200 px-3 py-2 text-xs" />
+              <input value={coaName} onChange={(e) => setCoaName(e.target.value)} required placeholder="Nama akun baru" className="w-full sm:w-auto sm:flex-1 sm:min-w-[180px] rounded-lg border border-slate-200 px-3 py-2 text-xs" />
               <select value={coaCat} onChange={(e) => setCoaCat(e.target.value as ChartOfAccount['category'])} className="rounded-lg border border-slate-200 px-3 py-2 text-xs">
                 <option value="asset">Aset</option>
                 <option value="liability">Liabilitas</option>
@@ -425,8 +427,8 @@ export default function AccountingView({
               <button type="submit" className="px-4 py-2 text-xs font-semibold rounded-lg bg-teal-700 text-white">Tambah Akun</button>
             </form>
 
-            <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-              <table className="w-full text-left border-collapse">
+            <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
+              <table className="w-full min-w-[520px] text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold text-slate-600">
                     <th className="py-2.5 px-4">Kode</th>

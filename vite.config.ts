@@ -15,10 +15,10 @@ export default defineConfig(() => {
         includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'icon-maskable.svg'],
         manifest: {
           id: '/',
-          name: 'Virtual Store 3D — Smart Counter & Retail Management',
+          name: 'Virtual Store 3D | Kasir & Kelola Konter',
           short_name: 'SmartCell 3D',
           description:
-            'Kelola konter lebih cerdas, pantau operasional toko dalam dunia 3D. Sistem POS, layanan digital, tarik tunai, persediaan, dan laporan.',
+            'Aplikasi kasir, layanan pulsa, tarik tunai, stok barang, dan laporan harian toko.',
           theme_color: '#0f766e',
           background_color: '#eef2f6',
           display: 'standalone',
@@ -86,8 +86,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like

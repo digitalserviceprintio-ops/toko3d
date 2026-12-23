@@ -49,11 +49,12 @@ export default function PWAInstallButton({
         <button
           type="button"
           onClick={handleClick}
-          className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 whitespace-nowrap cursor-pointer"
+          className="inline-flex h-8 items-center justify-center gap-1.5 px-2.5 rounded-full border border-white/75 bg-white/75 text-xs font-semibold text-slate-700 hover:bg-white hover:shadow-xs whitespace-nowrap transition-all cursor-pointer"
           aria-label="Instal aplikasi ke perangkat"
           title="Instal aplikasi (Web / Android / iOS)"
         >
           <Download className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+          <span className="sm:hidden">Instal</span>
           <span className="hidden xl:inline">Instal App</span>
         </button>
       )}
@@ -149,8 +150,7 @@ export default function PWAInstallButton({
               )}
 
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                Jika membuka dari pratinjau/iframe, buka langsung URL aplikasi di tab baru (Chrome
-                atau Edge) agar tombol instal otomatis dari browser aktif.
+                Kalau halaman ini dibuka dari jendela pratinjau, buka alamat aplikasinya di tab baru Chrome atau Edge supaya tombol instal muncul.
               </p>
 
               <button

@@ -156,7 +156,7 @@ export default function StockOpnameManager({
               ))}
             </select>
           )}
-          <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Catatan sesi opname..." className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-slate-200" />
+          <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Catatan sesi opname..." className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] px-3 py-2 rounded-lg border border-slate-200" />
         </div>
 
         <div className="overflow-x-auto border border-slate-200 rounded-lg max-h-96 overflow-y-auto">

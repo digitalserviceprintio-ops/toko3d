@@ -83,11 +83,11 @@ export default function AuditView({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-slate-900">Persetujuan, Notifikasi & Audit Log</h1>
-        <p className="text-xs text-slate-500 mt-0.5">Kontrol owner atas aksi sensitif dan jejak audit permanen yang tidak dapat dihapus.</p>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900">Persetujuan, Notifikasi & Riwayat Aktivitas</h1>
+        <p className="text-xs text-slate-500 mt-0.5">Persetujuan admin untuk pembatalan transaksi serta catatan aktivitas yang tersimpan permanen.</p>
       </div>
 
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 w-fit">
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 w-fit max-w-full overflow-x-auto">
         <button onClick={() => setTab('approvals')} className={`px-3 py-1.5 text-xs font-medium rounded-lg ${tab === 'approvals' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`}>
           Persetujuan ({approvals.filter((a) => a.status === 'pending').length})
         </button>

@@ -264,7 +264,7 @@ export default function DashboardView({
               )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Tersinkron langsung dengan tampilan utama aplikasi (antrean, stok, kasir & staf)
+              Terhubung langsung ke antrean, stok, kasir, dan staf
             </p>
           </div>
           <button
@@ -310,7 +310,7 @@ export default function DashboardView({
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="text-sm font-semibold text-slate-900">Tren Penjualan & Jasa</h2>
-            <p className="text-xs text-slate-500 mt-0.5">Sumber: transaksi tervalidasi database</p>
+            <p className="text-xs text-slate-500 mt-0.5">Diambil dari transaksi yang sudah tercatat</p>
           </div>
           <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100">
             {(['daily', 'weekly', 'monthly'] as const).map((p) => (
@@ -394,13 +394,13 @@ export default function DashboardView({
           </div>
           <div className="divide-y divide-slate-100">
             {cashAccounts.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4">Akun kas belum diinisialisasi.</p>
+              <p className="text-xs text-slate-500 py-4">Belum ada akun kas yang diatur.</p>
             ) : (
               cashAccounts.map((acc) => (
                 <div key={acc.id} className="flex items-center justify-between py-2.5 gap-2">
                   <div className="min-w-0">
                     <div className="text-xs font-medium text-slate-900 truncate">{acc.name}</div>
-                    <div className="text-[11px] text-slate-500">{acc.code} · {acc.type === 'clearing' ? 'Settlement tertunda' : acc.type}</div>
+                    <div className="text-[11px] text-slate-500">{acc.code} · {acc.type === 'clearing' ? 'Menunggu pencairan' : acc.type}</div>
                   </div>
                   <div className={`text-xs font-mono font-semibold tabular-nums whitespace-nowrap ${acc.balance < 0 ? 'text-rose-600' : 'text-slate-900'}`}>
                     {formatIDR(acc.balance)}
@@ -432,12 +432,12 @@ export default function DashboardView({
               ))}
             </div>
           ) : (
-            <p className="text-xs text-slate-500 py-2">Semua stok aman di atas batas minimum.</p>
+            <p className="text-xs text-slate-500 py-2">Semua stok masih aman di atas batas minimum.</p>
           )}
           <div className="pt-3 border-t border-slate-100">
             <div className="text-[11px] font-medium text-slate-500 mb-2">Produk Terlaris · Pembelian: {purchases.length} PO</div>
             {topProducts.length === 0 ? (
-              <p className="text-xs text-slate-500">Belum ada penjualan produk tercatat.</p>
+              <p className="text-xs text-slate-500">Belum ada penjualan produk.</p>
             ) : (
               <div className="space-y-1.5">
                 {topProducts.map((tp, idx) => (
@@ -459,7 +459,7 @@ export default function DashboardView({
           </div>
           <div className="divide-y divide-slate-100">
             {events.length === 0 ? (
-              <p className="text-xs text-slate-500 py-4">Belum ada aktivitas transaksi tercatat.</p>
+              <p className="text-xs text-slate-500 py-4">Belum ada aktivitas transaksi hari ini.</p>
             ) : (
               events.slice(0, 6).map((ev) => (
                 <div key={ev.id} className="py-2.5">

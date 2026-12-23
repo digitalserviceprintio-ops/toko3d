@@ -801,12 +801,12 @@ export default function OperationalHoursDrawer({
                   <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
                       <h3 className="text-sm font-bold text-slate-900">
-                        Laporan Detail & Koreksi — {activeReport.roleLabel}
+                        Laporan & Koreksi: {activeReport.roleLabel}
                       </h3>
                       <p className="text-xs text-slate-500 mt-0.5">
                         {activeReport.status === 'submitted' && activeReport.submittedAtIso
-                          ? `Sudah diserahkan pada ${formatDateTime(new Date(activeReport.submittedAtIso))}.`
-                          : 'Periksa setiap angka, koreksi bila ada selisih fisik, lalu centang konfirmasi wajib.'}
+                          ? `Sudah masuk pada ${formatDateTime(new Date(activeReport.submittedAtIso))}.`
+                          : 'Cek ulang angkanya, perbaiki jika ada selisih fisik, lalu centang konfirmasi.'}
                       </p>
                     </div>
                     {activeReport.status === 'submitted' && (
@@ -1238,8 +1238,8 @@ export default function OperationalHoursDrawer({
                   <Lock className="w-4 h-4" />
                   <span>
                     {allReportsSubmitted
-                      ? 'Selesaikan Tutup Operasional & Arsipkan Laporan'
-                      : `Terkunci — Selesaikan ${totalStaffCount - submittedCount} Laporan Pegawai Lagi`}
+                      ? 'Tutup Operasional & Simpan Arsip Laporan'
+                      : `Belum Bisa Ditutup (Kurang ${totalStaffCount - submittedCount} Laporan Pegawai)`}
                   </span>
                 </button>
               </div>
@@ -1313,7 +1313,7 @@ export default function OperationalHoursDrawer({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
                             <h3 className="text-sm font-bold text-slate-900">
-                              Berita Acara Tutup Operasional — {selectedHistoryRecord.sessionNo}
+                              Rekap Tutup Toko ({selectedHistoryRecord.sessionNo})
                             </h3>
                             <p className="text-[11px] text-slate-500 mt-0.5">
                               {storeName} · Jadwal {selectedHistoryRecord.openTime}–
@@ -1370,7 +1370,7 @@ export default function OperationalHoursDrawer({
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-bold text-slate-900">
-                                {rep.roleLabel} — {rep.employeeName}
+                                {rep.roleLabel} ({rep.employeeName})
                               </span>
                               <span className="text-[10px] font-semibold text-emerald-700">
                                 Direkap & Dikoreksi

@@ -186,7 +186,7 @@ export default function PosView({
       const cashAcc = cashAccounts.find((a) => a.type === 'cash');
       if (!cashAcc) {
         autoProcessedOrderIdRef.current = pendingOrder.id;
-        onToast('Akun kas tunai belum tersedia untuk memproses pembayaran otomatis.', 'error');
+        onToast('Akun kas tunai belum siap. Tambah dulu di menu Kas & Rekening.', 'error');
         onClearPendingOrder?.();
         return;
       }
@@ -237,13 +237,13 @@ export default function PosView({
           setSplitQris(0);
           snap.onClearPendingOrder?.();
           snap.onToast(
-            `Kasir otomatis memproses ${savedSale.invoiceNo} · Kembalian ${formatIDR(paidNominal - orderTotal)}.`,
+            `Transaksi ${savedSale.invoiceNo} selesai · Kembalian ${formatIDR(paidNominal - orderTotal)}.`,
             'success',
           );
           snap.onShowReceipt(savedSale, true);
         } catch (err) {
           latestRef.current.onToast(
-            err instanceof Error ? err.message : 'Gagal memproses transaksi otomatis.',
+            err instanceof Error ? err.message : 'Transaksi gagal diproses.',
             'error',
           );
           latestRef.current.onClearPendingOrder?.();
@@ -260,7 +260,7 @@ export default function PosView({
     autoProcessedOrderIdRef.current = pendingOrder.id;
     if (paidNominal > 0 && !activeShift) {
       onToast(
-        `Nominal bayar ${formatIDR(paidNominal)} sudah terisi. Buka shift kasir dahulu agar transaksi & struk diproses otomatis.`,
+        `Uang bayar ${formatIDR(paidNominal)} sudah masuk. Buka shift kasir dulu untuk memproses transaksi dan struk.`,
         'error',
       );
     } else if (paidNominal > 0 && paidNominal < orderTotal) {
@@ -1094,7 +1094,7 @@ export default function PosView({
             onToast(`Ditambahkan: ${found.name}`, 'success');
           } else {
             setSearch(code);
-            onToast(`Kode "${code}" tidak ditemukan otomatis; ditampilkan di pencarian.`, 'error');
+            onToast(`Kode "${code}" tidak ketemu. Dicek di kolom pencarian ya.`, 'error');
           }
         }}
         onClose={() => setScannerOpen(false)}

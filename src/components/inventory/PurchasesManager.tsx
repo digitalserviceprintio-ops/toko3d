@@ -363,42 +363,47 @@ export default function PurchasesManager({
               </button>
             </div>
             {items.map((item, idx) => (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+              <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2.5 sm:p-0 rounded-lg border border-slate-100 sm:border-0 bg-slate-50/60 sm:bg-transparent">
                 <select
                   value={item.productId}
                   onChange={(e) => updateLine(idx, { productId: e.target.value })}
-                  className="col-span-5 px-2.5 py-2 rounded-lg border border-slate-200 bg-white"
+                  className="sm:col-span-5 w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white"
                 >
                   {products.filter((p) => p.active && p.isPhysical !== false).map((p) => (
                     <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>
                   ))}
                 </select>
-                <input
-                  type="number"
-                  min={1}
-                  value={item.qty}
-                  onChange={(e) => updateLine(idx, { qty: Number(e.target.value) })}
-                  className="col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 tabular-nums"
-                  placeholder="Qty"
-                />
-                <input
-                  type="number"
-                  min={0}
-                  value={item.unitCost}
-                  onChange={(e) => updateLine(idx, { unitCost: Number(e.target.value) })}
-                  className="col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 tabular-nums"
-                  placeholder="Harga Beli"
-                />
-                <div className="col-span-2 text-right font-semibold tabular-nums">
-                  {formatIDR(item.subtotal)}
+                <div className="grid grid-cols-2 gap-2 sm:contents">
+                  <input
+                    type="number"
+                    min={1}
+                    value={item.qty}
+                    onChange={(e) => updateLine(idx, { qty: Number(e.target.value) })}
+                    className="sm:col-span-2 w-full px-2.5 py-2 rounded-lg border border-slate-200 tabular-nums bg-white"
+                    placeholder="Qty"
+                  />
+                  <input
+                    type="number"
+                    min={0}
+                    value={item.unitCost}
+                    onChange={(e) => updateLine(idx, { unitCost: Number(e.target.value) })}
+                    className="sm:col-span-2 w-full px-2.5 py-2 rounded-lg border border-slate-200 tabular-nums bg-white"
+                    placeholder="Harga Beli"
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
-                  className="col-span-1 flex justify-center text-red-600 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center justify-between sm:contents">
+                  <div className="sm:col-span-2 sm:text-right font-semibold tabular-nums">
+                    {formatIDR(item.subtotal)}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
+                    className="sm:col-span-1 flex justify-center text-red-600 cursor-pointer p-1"
+                    aria-label="Hapus baris"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -572,8 +577,7 @@ export default function PurchasesManager({
                 })}
               </div>
               <p className="text-[11px] text-slate-500">
-                Setelah dikonfirmasi, stok bertambah, HPP rata-rata bergerak dihitung ulang,
-                inventory movement tercatat, dan jurnal otomatis diposting ke pembukuan.
+                Begitu dikonfirmasi, stok langsung bertambah, harga modal rata-rata diperbarui, dan pembukuan ikut tercatat.
               </p>
             </div>
             <div className="px-5 py-3 border-t border-slate-200 flex justify-end gap-2 bg-slate-50">

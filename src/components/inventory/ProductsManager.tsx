@@ -370,7 +370,7 @@ export default function ProductsManager({
       {/* Toolbar */}
       <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="relative flex-1 min-w-[220px] max-w-md">
+          <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               value={search}
@@ -831,7 +831,7 @@ export default function ProductsManager({
                   </label>
                 </div>
                 <p className="mt-1 text-[10px] text-slate-500">
-                  Foto diunggah otomatis diperkecil agar ringan di database.
+                  Ukuran foto akan diperkecil supaya halaman tetap ringan.
                 </p>
               </div>
               <div className="sm:col-span-2">

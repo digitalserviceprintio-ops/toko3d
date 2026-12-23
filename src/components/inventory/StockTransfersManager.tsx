@@ -142,7 +142,7 @@ export default function StockTransfersManager({
             const prod = physicalProducts.find((p) => p.id === item.productId);
             const srcQty = prod ? getLocationQty(prod, sourceId) : 0;
             return (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+              <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2 sm:p-0 rounded-lg border border-slate-100 sm:border-0 bg-slate-50/50 sm:bg-transparent">
                 <select
                   value={item.productId}
                   onChange={(e) => {
@@ -152,7 +152,7 @@ export default function StockTransfersManager({
                       prev.map((row, i) => (i === idx ? { ...row, productId: np.id, productName: np.name, sku: np.sku } : row)),
                     );
                   }}
-                  className="col-span-7 px-2.5 py-2 rounded-lg border border-slate-200 bg-white"
+                  className="sm:col-span-7 w-full px-2.5 py-2 rounded-lg border border-slate-200 bg-white"
                 >
                   {physicalProducts.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -160,24 +160,27 @@ export default function StockTransfersManager({
                     </option>
                   ))}
                 </select>
-                <input
-                  type="number"
-                  min={1}
-                  max={Math.max(1, srcQty)}
-                  value={item.qty}
-                  onChange={(e) =>
-                    setItems((prev) => prev.map((row, i) => (i === idx ? { ...row, qty: Number(e.target.value) } : row)))
-                  }
-                  className="col-span-3 px-2.5 py-2 rounded-lg border border-slate-200 tabular-nums"
-                />
-                <span className="col-span-1 text-[10px] text-slate-400">maks {srcQty}</span>
-                <button
-                  type="button"
-                  onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
-                  className="col-span-1 flex justify-center text-red-600 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex items-center gap-2 sm:contents">
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.max(1, srcQty)}
+                    value={item.qty}
+                    onChange={(e) =>
+                      setItems((prev) => prev.map((row, i) => (i === idx ? { ...row, qty: Number(e.target.value) } : row)))
+                    }
+                    className="flex-1 sm:flex-none sm:col-span-3 px-2.5 py-2 rounded-lg border border-slate-200 tabular-nums bg-white"
+                  />
+                  <span className="sm:col-span-1 text-[10px] text-slate-400 whitespace-nowrap">maks {srcQty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
+                    className="sm:col-span-1 flex justify-center text-red-600 cursor-pointer p-1"
+                    aria-label="Hapus baris"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             );
           })}

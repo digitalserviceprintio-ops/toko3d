@@ -388,8 +388,8 @@ export default function CustomerCatalogModal({
                 <BookOpen className="w-4 h-4 text-teal-700 shrink-0" />
                 <span>
                   {isServiceStaff
-                    ? `Katalog Layanan Konter, Tarik Tunai & Barang — ${storeName}`
-                    : `Katalog Barang ${storeName}`}
+                    ? `Layanan Konter, Tarik Tunai & Barang (${storeName})`
+                    : `Daftar Barang ${storeName}`}
                 </span>
               </div>
               <span className="px-2 py-0.5 rounded-md bg-teal-700 text-white text-[11px] font-semibold whitespace-nowrap">
@@ -404,9 +404,9 @@ export default function CustomerCatalogModal({
             </div>
             <p className="text-xs text-slate-600 mt-1">
               {isServiceStaff
-                ? 'Staf Layanan memberikan katalog layanan konter (Pulsa, PLN, Tagihan, E-Wallet, Transfer), Tarik Tunai, serta produk retail.'
+                ? 'Pilih layanan konter (pulsa, PLN, tagihan, e-wallet, transfer), tarik tunai, atau barang toko.'
                 : directSelected
-                  ? 'Kasir menyerahkan katalog barang ke konsumen. Pilih barang ke keranjang belanjaan lalu kirim ke antrean Kasir.'
+                  ? 'Pilih barang ke keranjang, lalu kirim pesanan ke antrean kasir.'
                   : crowdMeta.desc}
             </p>
           </div>
@@ -465,7 +465,7 @@ export default function CustomerCatalogModal({
         {guestMode && catalogMode === 'products' && (
           <div className="px-4 sm:px-5 py-2 bg-teal-50 border-b border-teal-200 text-xs text-teal-900 flex flex-wrap items-center justify-between gap-2 shrink-0">
             <span>
-              Menampilkan <strong>katalog produk toko (50 item)</strong>. Pilih barang lalu antre ke Kasir 3D — <strong>langsung diproses & cetak struk otomatis tanpa perlu login</strong>.
+              Tersedia <strong>50 produk toko</strong>. Masukkan ke keranjang lalu kirim ke kasir, langsung diproses dan keluar struk tanpa perlu login.
             </span>
           </div>
         )}
@@ -486,7 +486,7 @@ export default function CustomerCatalogModal({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Mis. Dina, Raka..."
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-900 flex-1 min-w-[160px] max-w-xs focus:outline-none focus:ring-2 focus:ring-teal-600/25"
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-900 w-full sm:flex-1 sm:min-w-[160px] sm:max-w-xs focus:outline-none focus:ring-2 focus:ring-teal-600/25"
                 />
               </div>
 
@@ -762,7 +762,7 @@ export default function CustomerCatalogModal({
             {/* Customer Name + Search + Category Filters */}
             <div className="px-4 sm:px-5 py-3 border-b border-slate-200 space-y-2.5 bg-white shrink-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="flex items-center gap-2 min-w-[200px]">
+                <div className="flex items-center gap-2 w-full sm:w-auto sm:min-w-[200px]">
                   <label
                     htmlFor="catalog-customer-name"
                     className="text-xs font-semibold text-slate-700 whitespace-nowrap"

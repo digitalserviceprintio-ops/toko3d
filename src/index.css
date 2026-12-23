@@ -50,6 +50,15 @@
 
 /* Thermal receipt & PDF report print styles (inside @layer utilities so ID/class overrides beat Tailwind important utilities) */
 @layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   @media print {
     body * {
       visibility: hidden !important;

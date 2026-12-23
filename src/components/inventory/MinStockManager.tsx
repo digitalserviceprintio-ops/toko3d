@@ -49,7 +49,7 @@ export default function MinStockManager({
         <div>
           <h3 className="text-sm font-bold text-slate-900">Stok Minimum & Rekomendasi Restock</h3>
           <p className="text-[11px] text-slate-500">
-            Sistem tidak membeli otomatis tanpa konfirmasi Anda. Klik Draft PO untuk menyiapkan pesanan.
+            Aplikasi tidak memesan barang sendiri. Klik Draft PO kalau ingin mulai pesan ke supplier.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5 text-xs">

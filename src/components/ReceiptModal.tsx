@@ -317,7 +317,7 @@ export default function ReceiptModal({
             <div className="flex items-center gap-2 min-w-0">
               <Printer className="w-3.5 h-3.5 text-teal-700 shrink-0" />
               <span className="truncate font-medium">
-                Mencetak struk otomatis ke {printer.printerName}...
+                Sedang mencetak struk ke {printer.printerName}...
               </span>
             </div>
             <button

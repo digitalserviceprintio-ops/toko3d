@@ -206,7 +206,7 @@ export default function ServicesView({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">Provider / Bank</label>
               <input value={provider} onChange={(e) => setProvider(e.target.value)} required className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs" />
@@ -219,7 +219,7 @@ export default function ServicesView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 {isWithdrawal ? 'Nominal Pokok Tarik Tunai' : 'Nominal Transaksi'}
@@ -239,7 +239,7 @@ export default function ServicesView({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">
                 {isWithdrawal ? 'Sumber Uang Keluar' : 'Sumber Dana Deposit'}
@@ -262,7 +262,7 @@ export default function ServicesView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">Metode Penyerahan</label>
               <select value={handoverMethod} onChange={(e) => setHandoverMethod(e.target.value as PaymentMethod)} className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-xs">
@@ -281,7 +281,7 @@ export default function ServicesView({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-[11px] font-medium text-slate-600 mb-1">Nomor Referensi *</label>
               <input value={referenceNo} onChange={(e) => setReferenceNo(e.target.value)} required placeholder="REF-XXXX" className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono" />

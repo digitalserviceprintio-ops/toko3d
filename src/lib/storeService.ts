@@ -259,10 +259,10 @@ export async function initializeStoreBaseData(owner: UserProfile): Promise<void>
     if (!settingsSnap.exists()) {
       batch.set(settingsRef, {
         storeName: 'Konter SmartCell 3D',
-        tagline: 'Kelola konter lebih cerdas, pantau operasional toko dalam dunia 3D',
+        tagline: 'Kasir, stok barang, layanan konter, dan pembukuan harian toko',
         address: 'Jl. Merdeka Raya No. 18, Jakarta',
         phone: '0812-3456-7890',
-        receiptFooter: 'Terima kasih telah bertransaksi. Simpan struk sebagai bukti sah.',
+        receiptFooter: 'Terima kasih sudah berbelanja. Simpan struk ini jika perlu penukaran.',
         requireApprovalForVoid: true,
         requireApprovalForAdjustment: true,
         expenseApprovalLimit: 250000,
